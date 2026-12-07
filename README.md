@@ -5,8 +5,8 @@ Plan, analyze and export hiking, running and cycling routes. Routes are computed
 your own device**, in the browser via WebAssembly or natively via a CLI. There are no
 accounts, no tracking and no paid infrastructure.
 
-> **Status: Phase 0 complete (research & architecture). No code yet.**
-> Next milestone: **M1.1**, workspace and CI. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> **Status: Phase 1 started. M1.1 (workspace + CI) in progress.**
+> See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## How it will work
 
@@ -43,6 +43,22 @@ tests/fixtures/    synthetic graphs, tiny extracts, GPX samples
 benchmarks/        benchmark definitions and recorded results
 docs/              documentation and ADRs
 ```
+
+## Development
+
+Requires stable Rust via [rustup](https://rustup.rs). `rust-toolchain.toml` installs the
+components and the wasm target. You also need `cargo install cargo-deny --locked`.
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo build -p opengpx-core --target wasm32-unknown-unknown
+cargo deny check
+```
+
+CI runs the same checks on Linux, Windows and macOS
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 
 ## Licence
 

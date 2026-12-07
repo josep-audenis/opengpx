@@ -77,8 +77,9 @@ Recurring cost to the maintainer: **€0**.
 | | |
 |---|---|
 | Provides | CI, app deploy, scheduled dataset builds |
-| Free limits | Free for public repositories on standard runners **[U: re-verify at M1.1]** |
-| Can it bill? | Not for public repos on standard runners **[U]**; never enable larger/paid runners |
+| Free limits | "Use of the standard GitHub-hosted runners is free and unlimited on public repositories" (V 2026-12-07, docs.github.com runners reference). Standard Linux/Windows runner: 4 CPU, 16 GB RAM, **14 GB SSD**; 6 h per job; 10 GB cache per repo |
+| Can it bill? | Not for standard runners in public repos (V). **Larger runners are billed even for public repos** (V), so never use them. Without a payment method, usage beyond the included amount is blocked, not billed (V) |
+| Constraint | 14 GB disk rules out planet-scale builds in CI; region builds (Catalonia ~263 MB PBF) fit |
 | If unavailable | Maintainer builds locally and deploys manually |
 
 ## Candidate mirrors / archives (not yet in use)

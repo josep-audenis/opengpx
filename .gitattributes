@@ -1,0 +1,18 @@
+# Normalize text to LF in the repo and working tree on every OS.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary data (routing tiles, OSM extracts, DEMs, images).
+*.pbf binary
+*.gz binary
+*.zst binary
+*.bin binary
+*.tif binary
+*.pmtiles binary
+*.png binary
+*.jpg binary
+*.wasm binary

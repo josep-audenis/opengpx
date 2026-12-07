@@ -1,0 +1,19 @@
+[workspace]
+resolver = "3"
+members = ["crates/core"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/josep-audenis/opengpx"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+# Public APIs take untrusted input (coordinates, tiles, GPX); never panic on it.
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"

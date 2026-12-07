@@ -55,7 +55,7 @@ What is **not** in Phase 1:
 - persistence
 - design polish
 
-### M1.1: Workspace, CI and quality gates ⬜
+### M1.1: Workspace, CI and quality gates 🟨
 - **Depends on:** M0
 - **Scope:**
   - `Cargo.toml` workspace with `crates/core` as an empty library and one smoke test
@@ -67,6 +67,15 @@ What is **not** in Phase 1:
   - `cargo build -p opengpx-core --target wasm32-unknown-unknown` passes in CI.
   - `cargo deny check licenses` passes and fails on a GPL test dependency (checked once, by hand).
   - Re-verify GitHub Actions' free terms for public repos and record the result in INFRASTRUCTURE.md.
+- **Evidence (2026-12-07):**
+  - Local (Windows, stable 1.99.1): fmt, clippy `-D warnings`, `cargo test` (1 passed),
+    wasm32 build and `cargo deny check` all pass.
+  - GPL probe: temporarily setting `opengpx-core` to `GPL-3.0-only` made
+    `cargo deny check licenses` fail ("rejected: license is not explicitly allowed",
+    exit 4). Reverted.
+  - The clippy `unwrap_used` deny fires on a probe `unwrap()`. Reverted.
+  - Actions terms verified and recorded (repo is public).
+  - **Pending:** first green CI run on GitHub (needs a push).
 
 ### M1.2: Core graph model and A\* on synthetic graphs ⬜
 - **Depends on:** M1.1
