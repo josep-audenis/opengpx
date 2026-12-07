@@ -1,6 +1,6 @@
 # ADR-0008: Minimal workspace with three crates plus one tool
 
-- **Status:** Accepted
+- **Status:** Accepted; amended by [ADR-0010](0010-local-first-distribution.md) (builder is also a library used by `route build`)
 - **Date:** 2026-12-07
 - **Milestone:** M0
 

@@ -28,8 +28,43 @@ Legal readings are the maintainer's interpretation, not legal advice.
 | [gpx.studio](https://github.com/gpxstudio/gpx.studio) | MIT | TS/Svelte | — | Active | **Routes via its own GraphHopper server** (`graphhopper.gpx.studio`); uses public brouter.de only for `water`/`railway`. | V (source) |
 | brx (Carreau/brx) | **No license** (all rights reserved) | JS | Yes: Overpass → typed-array graph → A\* in worker | New (2026-07), 0 stars | Not a Rust port. Design reference only, **not reusable**. | V |
 | jb381/brouter-rust | MIT | Rust | README claims WASM core + `.rd5` reader | Created 2026-12-02, 0 stars | Claims unverified; appears machine-generated. Reference only after testing. | V (claims) / U (function) |
-| "RouteWasm" | — | — | — | — | **Not found** on web, GitHub or crates.io. | V (absence) |
+| [RouteWasm](https://routewasm.dev/) | npm SDK `routewasm` **MIT** (registry: v0.3.4, created 2026-08-04, 7 versions, ~4 MB unpacked, no repo field); Valhalla is MIT; hosted data under commercial terms | TS SDK + **Valhalla compiled to WASM (Emscripten)** | **Yes**: routing in a Web Worker, tiles cached in OPFS; ~3.9 MB WASM (0.9 MB Brotli) | Commercial service by a sole proprietorship (NL); Terms v1.2, 2026-10-18 | See §1.1 below. *Corrected 2026-12-07: first pass wrongly reported "not found".* | V (site, terms, npm registry) |
 | "GPX Path" | — | — | — | — | **No matching project found.** | V (absence) |
+
+### 1.1 RouteWasm in detail (2026-12-07)
+
+Sources: https://routewasm.dev/ (incl. `#stack`), `/docs/sdk.md`, `/terms/`, `/llms.txt`,
+npm registry metadata. No source repository linked or found.
+
+| Fact | Value | |
+|---|---|---|
+| Engine | Valhalla in WebAssembly (`valhalla_wasm.js` + `.wasm`, Emscripten) | V |
+| Data | Valhalla graph tiles (`.zst`), OSM-derived, rebuilt monthly; walk / bike / car | V |
+| Loading | "Routing data downloads only when you ask for your first route"; per-tile on demand; OPFS cache; no area pre-selection | V |
+| **Download cost** | Central Amsterdam ~11.5 MB; city-centre ~22 MB; cold routes on planet tiles: **10 km ~53 MB, 100 km ~77 MB, 400 km ~111 MB** | V (their docs) |
+| Hosted data | Their CDN; session token via `POST app.routewasm.dev/v1/device-session`; free Developer tier 25 GB/month; commercial €49/month/app; terms forbid mirroring datasets for third parties | V |
+| Self-hosting | `tileUrlTemplate` supports own tiles | V |
+| Elevation | Not at runtime ("height" returns no-data); baked in at build | V |
+| GPX export | Not mentioned | U (absent) |
+
+**Implications for us:**
+
+1. It **proves** Valhalla can run in browsers via Emscripten at a reasonable binary size
+   (0.9 MB Brotli). The earlier claim "no maintained WASM build of an established
+   engine" is outdated.
+2. We **cannot use their hosted service**. Its terms, metered tiers, token endpoint and
+   commercial dependency are incompatible with VISION §2 and §16.
+3. The MIT SDK plus **self-built Valhalla tiles on our static hosting** is a technically
+   viable variant of ADR-0002 option A. Its weak point is download size: Valhalla's
+   hierarchical tiles cost **~53 MB for a cold 10 km route** (their own figure, planet
+   tiles). That is about 10× our estimate for our own flat tiles (**[E]**, not yet measured).
+   Valhalla's runtime costing options (e.g. `use_hills`, `max_hiking_difficulty`,
+   `bicycle_type`) are a real strength for profiles.
+4. **ADR-0002 stands for now**, for three reasons: download size, the single Rust core
+   shared with the CLI, and direct graph access for Phase 4 route generation. A Valhalla-WASM comparison
+   spike is a candidate before M1.3 (see ROADMAP open decision).
+5. Useful design references: OPFS for tile caching, and a worker-owned engine with
+   cancel/metrics API.
 
 ### Rust crates (crates.io API)
 
@@ -44,7 +79,8 @@ Legal readings are the maintainer's interpretation, not legal advice.
 | `quick-xml` | 0.42.0 | MIT | XML for GPX/TCX |
 | `osmpbfreader` | 0.19.1 | WTFPL | Avoid (license acceptability) |
 
-**Conclusion:** no mainstream engine runs in the browser today; all major engines
+**Conclusion:** upstream, no mainstream engine ships a browser build; Valhalla has
+been compiled to WASM by a third party (RouteWasm, §1.1); all major engines
 are permissively licensed (no GPL contamination risk in code), but the
 share-alike obligation that matters is **ODbL on the data** (§4).
 
@@ -83,6 +119,48 @@ share-alike obligation that matters is **ODbL on the data** (§4).
 | jsDelivr `/gh/` | ACAO `*`; files > 20 MB / packages > 150 MB unsupported by default | jsdelivr README | V |
 | Hugging Face datasets | Best-effort free storage; aimed at ML datasets, not app CDN | HF docs | V |
 | Codeberg Pages | FOSS only; Pages v2 disabled for new users | docs.codeberg.org | V |
+
+### 3.1 Alternative hosts (second pass, 2026-12-07)
+
+CORS checks sent an `Origin` header and `Range: bytes=0-99`.
+
+| Host | Free storage / file cap | Free egress | Browser CORS / Range | Billing / at limit | Verdict | |
+|---|---|---|---|---|---|---|
+| Supabase Free | 1 GB, 50 MB/upload | 5 GB + 5 GB cached | not tested | "not charged while using the Free Plan"; pauses after 1 week of inactivity | Too little egress | V |
+| Google Drive | ~15 GB/account | Unpublished; popular files hit "download quota exceeded" | **No ACAO**; serves an HTML virus-scan page | Policy: not a CDN; "large-scale public streaming" restricted | **Reject** | V |
+| **Source Cooperative** (Radiant Earth, nonprofit) | No stated cap; free tier for open-licence, cloud-optimised data; publishing in **gated beta** | "No egress fees" (preview site only, U) | **`ACAO: *`, 206, preflight OK, S3-compatible** | Unknown | **Excellent candidate; apply** | V / U |
+| AWS Open Data Sponsorship | AWS pays "storing and sharing" | Covered per welcome email | S3 (self-configured CORS) | Application, ~2 weeks review; needs demonstrated demand; 2-year term; needs an AWS account (normally a card on file) | Later, once there is demand | V / U |
+| Internet Archive | Effectively unlimited | Unmetered, slow | **No ACAO** (302 to node) ; Range OK | Free | CLI / archival only | V |
+| Zenodo (CERN) | 50 GB/record, ≤ 100 files | No cap; guest rate limits (~60/min) | `ACAO: *` + Range on `/api/records/{id}/files/{name}/content` | Free | Good for versioned region archives with a DOI, not for tiles | V |
+| Netlify Free | — | 300 credits/month, ≈ 15 GB | needs `_headers` (U) | "never be charged"; site offline until next cycle | Overflow mirror only | V |
+| Vercel Hobby | 100 MB CLI upload cap | 100 GB | needs config (U) | Pause at limit (~30 days); non-commercial only | Poor | V |
+| GitLab Pages | 1 GB/site | not stated | `ACAO: *`, **no Range** (200) | Free (U) | 1 GB mirror | V |
+| Cloudflare Pages | 20k files, 25 MiB/file | Unlimited static (V, §3) | needs `_headers` (U) | **Card at signup still unverified** (conflicting sources) | Mirror once verified | V / U |
+| WebTorrent | — | peers | Cold tiles have no peers; needs HTTP webseed anyway | — | Not practical | U |
+| IPFS public gateways | — | — | ipfs.io / dweb.link return **429**, `Sunset: 21 Sep 2026`; IPFS says not to rely on them | — | **Reject** | V |
+| OSM community (FOSSGIS, OSM France) | Small projects / servers | — | — | Application | Maybe a mirror or small server; not bulk egress | V / U |
+
+Takeaway: hosting **storage** is not the bottleneck (many 1 GB sites, Source Cooperative,
+Zenodo). Browser-facing **egress with CORS and no billing** is: GitHub Pages (100 GB/month
+soft), Source Cooperative (if accepted), Cloudflare Pages (if no card). The **local / CLI
+path** has abundant zero-cost options (GitHub Releases, Zenodo, Internet Archive)
+because CORS doesn't apply.
+
+### 3.2 World scale (2026-12-07)
+
+| Item | Size | |
+|---|---|---|
+| OSM planet PBF (`planet-261130.osm.pbf`) | **96,205,223,744 B (~96 GB)** | V (HEAD) |
+| BRouter world routing data (all 1,142 `.rd5` 5° tiles, incl. elevation, foot/bike/car) | **~10.1 GB** total; largest `E5_N45.rd5` 254 MB | V (summed directory listing) |
+| Protomaps planet basemap (`build.protomaps.com/20261207.pmtiles`, visual map to z15) | **140,221,665,074 B (~140 GB)** | V (HEAD) |
+| Basemap for Catalonia only (PMTiles extract) | **~100–300 MB [E]**; measure exactly with `pmtiles extract --bbox` | E |
+| Our routing tiles, world | **~5–15 GB [E]**: same order as BRouter, since both keep a routing subset of tags + elevation. M1.3 measures Catalonia, and we extrapolate from that. | E |
+
+Implications: hosting the world for **CLI download** fits GitHub Releases (2 GiB/file,
+1,000 assets/release). Hosting it for the **browser** would need ~10–20 GitHub Pages sites
+(1 GB each) or Source Cooperative. Building the planet needs a machine with much more disk
+and RAM than a standard free CI runner (**U**). Per-continent or per-country builds from
+Geofabrik extracts are the realistic path.
 
 ## 4. Geographical data and licensing
 
@@ -124,9 +202,10 @@ close to truth). Horizontal wobble on slopes inflates gain.
 
 ## 5. Implications (summary)
 
-1. **No existing engine can be reused as-is in the browser.** Running Java/C++
+1. **Only Valhalla has a proven browser build** (RouteWasm, Emscripten; §1.1), and
+   its hierarchical tiles are heavy (~53 MB for a cold 10 km route). Running Java/C++
    engines server-side violates the €0 / no-backend constraint; public servers
-   (brouter.de, graphhopper.gpx.studio) are not ours to use.
+   (brouter.de, graphhopper.gpx.studio, RouteWasm's CDN) are not ours to use.
 2. **BRouter `.rd5` files are too coarse for the browser** (121 MB for one
    5° tile vs. a 20 km route; > GitHub's 100 MiB file limit; no CORS / policy
    on brouter.de). They remain valuable as a **validation oracle** (run Java

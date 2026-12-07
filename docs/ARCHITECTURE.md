@@ -79,9 +79,14 @@ Modules, which are folders inside one crate rather than separate crates ([ADR-00
 
 Clap-based. It reads tiles from a local directory filled by `route download <region>` (plain HTTPS GET of the manifest and tiles). The Phase 2 command set is: `plan`, `analyze`, `convert`, `validate`, `reverse`, `regions list`, `download` and `completions`. It offers `--format json` for machines, documented exit codes and stdin/stdout support. `loop` arrives in Phase 4.
 
+Per [ADR-0010](decisions/0010-local-first-distribution.md), the CLI is also the fully local
+channel. `route build` turns any OSM extract into tiles using the dataset builder library.
+`route serve` serves the embedded web UI plus local tiles on `127.0.0.1`. Region archives
+are downloaded from GitHub Releases, which needs no CORS.
+
 ### 3.4 `tools/dataset-builder` (native binary, maintainer only)
 
-`.osm.pbf` (via `osmpbf`) + DEM GeoTIFFs → tiles + manifest. It is **deterministic**: the same inputs and builder version produce the same bytes and checksums. It runs in GitHub Actions on a schedule. It is never shipped to browsers, so heavy dependencies are fine here.
+`.osm.pbf` (via `osmpbf`) + DEM GeoTIFFs → tiles + manifest + region archive. It is a library plus a maintainer binary, and `opengpx-cli` uses the library for `route build` (ADR-0010). It is **deterministic**: the same inputs and builder version produce the same bytes and checksums. It runs in GitHub Actions on a schedule. It is never shipped to browsers, so heavy dependencies are fine here.
 
 ### 3.5 `apps/web` (React + TS + Vite + MapLibre)
 
@@ -98,6 +103,10 @@ Clap-based. It reads tiles from a local directory filled by `route download <reg
 - **Compression:** gzip per file. It is decompressed in Rust with a pure-Rust inflater, so native and wasm share one path. **[U]**: the final crate choice is made in M1.3.
 - **Manifest:** `manifest.json` lists region bboxes, grid size, format version, tile ids with byte sizes and SHA-256, source data timestamps, attribution strings and mirror base URLs.
 - **Lazy loading:** before routing, the worker fetches the tiles covering the waypoint bbox plus a margin. If A\* reaches an edge into an unloaded tile, the core returns `NeedsTiles([...])`. The worker fetches them and re-runs (bounded retries). The synchronous Rust core never awaits I/O.
+  **Refined by [ADR-0009](decisions/0009-planning-area.md):** the worker first loads a
+  **planning area** (implicit around the first waypoint, or user-drawn) and routing is
+  confined to it; `NeedsTiles` reports boundary contact as an "extend area?" hint
+  instead of triggering mid-search fetches. Download size and memory are bounded up front.
 - **Catalonia sizing [E]:** Geofabrik PBF ~263 MB (V). The routable subset after compression is estimated at 30–80 MB over roughly 60–90 land tiles of 0.25°, so typically 0.3–1.5 MB per tile. A 20 km route touches 1–4 tiles. **M1.3 replaces these numbers with measurements.**
 
 ## 5. Profiles

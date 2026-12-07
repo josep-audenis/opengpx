@@ -10,6 +10,12 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
 **Current milestone: M1.1**
 
+## Open decisions (maintainer)
+
+| # | Decision | Needed before | Recommendation |
+|---|---|---|---|
+| D2 | Run a **Valhalla-WASM comparison spike** (self-built Valhalla tiles for the PoC bbox, RouteWasm MIT SDK or own Emscripten build) against our own tiles: bytes per route, init time, latency, profile quality? Evidence: RESEARCH §1.1 | M1.3 | Yes, time-boxed (≤ 2 days), results in `benchmarks/`; ADR-0002 is only revisited if Valhalla wins clearly on size *and* quality |
+
 ```
 M0 ─► M1.1 ─► M1.2 ─► M1.3 ─┬─► M1.4 ──┐
                             └─► M1.5 ──┴─► M1.6 ─► Phase 2 (M2.1 … M2.8) ─► Phase 3 ─► Phase 4 ─► Phase 5
@@ -89,6 +95,9 @@ What is **not** in Phase 1:
   - `opengpx-core::tile` writer and reader.
   - `tools/dataset-builder`: `.osm.pbf` + bbox → tiles + `manifest.json`.
   - Cross-tile stitching and `NeedsTiles`.
+  - Routing confined to the loaded tile set, with boundary contact reported (ADR-0009).
+  - Single-file region archive format (tiles + manifest + licence files) specified alongside
+    the tile format (ADR-0010). The builder is a library plus a binary.
 - **AC:**
   - Builds the PoC bbox from a Geofabrik Catalonia extract downloaded **once** and cached
     locally, per Geofabrik's policy.
@@ -172,8 +181,11 @@ What is **not** in Phase 1:
   - Builder on the full Catalonia extract.
   - A scheduled GitHub Actions dataset build, monthly to start.
   - A versioned manifest with mirrors.
-  - Worker tile cache (Cache API) with LRU eviction.
+  - Worker tile cache (Cache API or OPFS) with LRU eviction.
   - Coverage outline on the map.
+  - Planning area (ADR-0009) with an implicit default, an outline and size status,
+    a "Select area" tool, auto-extend and a memory cap (ADR-0009).
+  - Import a region archive file into browser storage (ADR-0010).
   - ADR on browser storage.
 - **AC:**
   - Full Catalonia data site is < 1 GB and every file is < 20 MB.
@@ -238,6 +250,9 @@ What is **not** in Phase 1:
 - **Depends on:** M2.1, M2.2, M2.5
 - **Scope:**
   - Commands: `regions list`, `download`, `plan` (multi-waypoint), `analyze`, `convert`, `validate`, `reverse` and `completions`.
+  - `route build <extract.osm.pbf>` (any region, locally) and `route serve` (embedded web UI
+    plus local tiles on 127.0.0.1) (ADR-0010).
+  - Region archives published on GitHub Releases, with a Zenodo mirror.
   - A config file holding the data dir and default profile.
   - Stdin and stdout support.
 - **AC:**
@@ -311,7 +326,7 @@ What is **not** in Phase 1:
 
 | # | Risk | Likelihood / impact | Mitigation | Watch in |
 |---|---|---|---|---|
-| R1 | Dataset bandwidth exceeds the GitHub Pages soft limit, leading to throttling | Med / High | Immutable cached tiles, small tiles, mirrors, user-importable archives, limited coverage | M2.1, post-launch |
+| R1 | Dataset bandwidth exceeds the GitHub Pages soft limit, leading to throttling | Med / Med (lowered by ADR-0010) | Immutable cached tiles, small tiles, mirrors, local channels (download, build, serve, archive import), limited hosted coverage | M2.1, post-launch |
 | R2 | Routing quality is noticeably worse than Komoot/BRouter, so the product isn't useful | High / High | BRouter oracle comparisons, per-profile fixture tests, Phase 3 dedicated to quality | M1.4, M2.4 |
 | R3 | Tiles are bigger than estimated (30–80 MB for Catalonia **[E]**) | Med / Med | Measure in M1.3; prune tags; quantize; adjust tile size | M1.3 |
 | R4 | OpenFreeMap disappears or changes terms | Low–Med / Med | Style URL config, PMTiles fallback, routing independent of basemap | ongoing |

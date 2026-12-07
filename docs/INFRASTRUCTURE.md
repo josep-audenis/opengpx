@@ -81,6 +81,20 @@ Recurring cost to the maintainer: **€0**.
 | Can it bill? | Not for public repos on standard runners **[U]**; never enable larger/paid runners |
 | If unavailable | Maintainer builds locally and deploys manually |
 
+## Candidate mirrors / archives (not yet in use)
+
+Each needs its own row above, and a check against its current terms, before it goes live.
+Evidence: RESEARCH §3.1.
+
+| Candidate | Role | Blocker |
+|---|---|---|
+| Source Cooperative | Browser tile mirror (CORS + Range verified) and > 1 GB regions | Gated publishing beta; terms not public |
+| Cloudflare Pages | Browser tile mirror (unlimited static) | Card-at-signup unverified |
+| GitLab Pages | 1 GB browser mirror (no Range) | — |
+| Zenodo | Versioned region archives with a DOI (CLI / manual import) | 100 files per record, so it fits archives, not tiles |
+| Internet Archive | Permanent archive copy of releases (CLI only, no CORS) | Slow |
+| AWS Open Data Sponsorship | Large-scale hosting once there is demand | Application; AWS account normally holds a card |
+
 ## Explicitly not used
 
 | Service | Why not |
@@ -90,6 +104,11 @@ Recurring cost to the maintainer: **€0**.
 | Cloudflare R2 | Requires subscription checkout, no spending cap |
 | Any analytics, error-reporting SaaS, CDN with billing | Privacy + billing risk |
 | Geocoding services | None chosen yet; coordinates only |
+| Google Drive | No CORS, download-quota blocks, policy says it is not a CDN |
+| YouTube or other "creative" storage | Violates their terms; risks account loss |
+| Supabase Free | 5 GB egress; pauses when inactive |
+| Vercel Hobby | 100 MB deploy cap, pause at limit, non-commercial clause |
+| IPFS public gateways | Rate-limited (429) and being sunset for app traffic |
 
 ## Review checklist (each release)
 

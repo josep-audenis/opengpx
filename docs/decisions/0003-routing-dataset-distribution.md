@@ -1,6 +1,6 @@
 # ADR-0003: Routing data as fixed-grid static tiles, lazily loaded and cached
 
-- **Status:** Accepted (tile size and byte layout are finalized in M1.3)
+- **Status:** Accepted (tile size and byte layout are finalized in M1.3); loading policy refined by [ADR-0009](0009-planning-area.md)
 - **Date:** 2026-12-07
 - **Milestone:** M0
 
