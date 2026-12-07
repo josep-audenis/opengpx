@@ -5,7 +5,7 @@ Plan, analyze and export hiking, running and cycling routes. Routes are computed
 your own device**, in the browser via WebAssembly or natively via a CLI. There are no
 accounts, no tracking and no paid infrastructure.
 
-> **Status: Phase 1. M1.1 (workspace and quality gates) done; next M1.2.**
+> **Status: Phase 1. M1.2 (routing core on synthetic graphs) done; next M1.3.**
 > See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## How it will work

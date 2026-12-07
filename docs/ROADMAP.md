@@ -8,7 +8,7 @@ file).
 
 Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
-**Current milestone: M1.2**
+**Current milestone: M1.3**
 
 ## Open decisions (maintainer)
 
@@ -80,7 +80,7 @@ What is **not** in Phase 1:
     deliberate formatting error ("Diff in …lib.rs", "failed to push some refs"). Reverted.
   - Only Windows is covered; Linux and macOS are not tested (ADR-0011 consequence).
 
-### M1.2: Core graph model and A\* on synthetic graphs ⬜
+### M1.2: Core graph model and A\* on synthetic graphs ✅
 - **Depends on:** M1.1
 - **Scope:**
   - `geo`: validated `LatLon` and haversine.
@@ -98,6 +98,22 @@ What is **not** in Phase 1:
   - Property test: on ≥ 1,000 random graphs, A\* cost equals Dijkstra cost.
   - No `unwrap`/`panic` reachable from public API inputs (clippy lints + review).
   - Builds for wasm32.
+- **Evidence (2026-12-07):**
+  - Modules `geo`, `graph`, `profile` and `route` live in `opengpx-core`. ADR-0012 covers `libm`
+    for deterministic trigonometry, and undirected segments whose direction is decided by
+    the profile.
+  - 20 tests pass: 8 unit tests and 12 integration tests in `crates/core/tests/route.rs`.
+    They cover every listed case, plus same-segment oneway detours, via-point order on
+    reverse travel and no-snap cases.
+  - Property test: 1,000 random graphs × 5 queries. A\* cost is **exactly** equal to an
+    independent O(V²) Dijkstra. At least 25 % of queries must be reachable (asserted).
+  - Mutation check: an inadmissible heuristic (×3), ignoring the travel direction, and
+    stopping at the first target *push* each make the property test or unit tests fail.
+    All three were reverted.
+  - Clippy `unwrap_used`/`expect_used`/`panic` are denied in library code, and the remaining
+    slice indexing relies on builder-enforced invariants. The pre-push gate passes, including
+    the wasm32 build.
+  - Known shortcut: snapping scans all segments, O(E). A spatial index comes in M1.3.
 
 ### M1.3: Tile format v0 and dataset builder for the PoC bbox ⬜
 - **Depends on:** M1.2
