@@ -1,0 +1,19 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# Web
+node_modules/
+dist/
+*.local
+
+# Generated datasets and downloaded sources (never committed; see ADR-0005)
+/data/
+*.osm.pbf
+*.tif
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
