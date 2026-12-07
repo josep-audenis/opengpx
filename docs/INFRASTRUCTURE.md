@@ -76,7 +76,7 @@ Recurring cost to the maintainer: **€0**.
 ### GitHub Actions
 | | |
 |---|---|
-| Provides | CI, app deploy, scheduled dataset builds |
+| Provides | Not used since ADR-0011, which moved checks to a local pre-push hook. Candidate for app deploy (M1.6) and dataset builds (M2.1) |
 | Free limits | "Use of the standard GitHub-hosted runners is free and unlimited on public repositories" (V 2026-12-07, docs.github.com runners reference). Standard Linux/Windows runner: 4 CPU, 16 GB RAM, **14 GB SSD**; 6 h per job; 10 GB cache per repo |
 | Can it bill? | Not for standard runners in public repos (V). **Larger runners are billed even for public repos** (V), so never use them. Without a payment method, usage beyond the included amount is blocked, not billed (V) |
 | Constraint | 14 GB disk rules out planet-scale builds in CI; region builds (Catalonia ~263 MB PBF) fit |

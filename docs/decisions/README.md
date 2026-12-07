@@ -14,6 +14,7 @@ Process: [ADR-0001](0001-record-architecture-decisions.md). Template: [0000-temp
 | [0008](0008-crate-layout.md) | Three crates plus one tool | Accepted (amended by 0010) |
 | [0009](0009-planning-area.md) | Area-first data loading (planning area) | Accepted |
 | [0010](0010-local-first-distribution.md) | Local-first distribution: download / build / serve locally | Accepted |
+| [0011](0011-local-pre-push-checks.md) | Quality checks in a local pre-push hook, not GitHub CI | Accepted |
 
 Planned: profile file format (M1.3), dataset binary format (M1.3), browser storage
 strategy (M2.1), elevation gain algorithm parameters (M2.2).

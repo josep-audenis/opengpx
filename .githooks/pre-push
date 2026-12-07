@@ -1,0 +1,28 @@
+#!/bin/sh
+# OpenGPX quality gate, run before every `git push` (ADR-0011).
+# Enable once per clone:  git config core.hooksPath .githooks
+# Never bypass with --no-verify; fix the failure instead.
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+
+# shortcut: checks the working tree, not the exact commits being pushed; stash or commit first if you want them identical.
+if [ -n "$(git status --porcelain)" ]; then
+  echo "pre-push: warning: uncommitted changes are included in these checks" >&2
+fi
+
+if ! command -v cargo-deny >/dev/null 2>&1; then
+  echo "pre-push: cargo-deny not found. Install: cargo install cargo-deny --locked" >&2
+  exit 1
+fi
+
+run() {
+  echo "pre-push: $*"
+  "$@"
+}
+
+run cargo fmt --all --check
+run cargo clippy --workspace --all-targets --quiet -- -D warnings
+run cargo test --workspace --quiet
+run cargo build -p opengpx-core --target wasm32-unknown-unknown --quiet
+run cargo deny --log-level error check
+echo "pre-push: all checks passed"

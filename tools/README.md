@@ -1,6 +1,6 @@
 # tools/
 
-Offline tooling run by maintainers / CI, never by end users' browsers.
+Offline tooling run by maintainers, never by end users' browsers.
 
 - `dataset-builder/` — native Rust binary: OSM `.osm.pbf` + DEM tiles →
   compressed routing tiles + manifest (format spec `docs/DATASET_FORMAT.md`, written in M1.3).

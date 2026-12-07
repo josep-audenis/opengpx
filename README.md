@@ -5,7 +5,7 @@ Plan, analyze and export hiking, running and cycling routes. Routes are computed
 your own device**, in the browser via WebAssembly or natively via a CLI. There are no
 accounts, no tracking and no paid infrastructure.
 
-> **Status: Phase 1 started. M1.1 (workspace + CI) in progress.**
+> **Status: Phase 1. M1.1 (workspace and quality gates) done; next M1.2.**
 > See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## How it will work
@@ -57,8 +57,12 @@ cargo build -p opengpx-core --target wasm32-unknown-unknown
 cargo deny check
 ```
 
-CI runs the same checks on Linux, Windows and macOS
-([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+The same checks run automatically before every `git push` (ADR-0011). Enable the hook
+once per clone:
+
+```sh
+git config core.hooksPath .githooks
+```
 
 ## Licence
 

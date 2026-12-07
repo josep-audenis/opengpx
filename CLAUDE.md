@@ -48,6 +48,8 @@ README says which milestone creates them.
 ## Conventions
 
 - Rust: stable toolchain, `cargo fmt`, `cargo clippy -D warnings`, edition 2024.
+- Quality gate: `.githooks/pre-push` (ADR-0011). Run it before claiming work is done.
+  **Never** push with `--no-verify`.
 - Web: pnpm, TypeScript strict, Vite.
 - Coordinates in APIs and files: `lat,lon` order in human-facing text/CLI,
   `[lon, lat]` in GeoJSON (per RFC 7946). Be explicit at every boundary.

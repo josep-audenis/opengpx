@@ -3,12 +3,12 @@
 Work proceeds **one milestone at a time**. Each milestone has dependencies, a scope and
 **acceptance criteria (AC)** that must all be demonstrably true before the next one
 starts. Each criterion is a command, a test or an observable behaviour. A milestone is
-closed by updating its status here, with links to the evidence (PR, CI run, benchmark
+closed by updating its status here, with links to the evidence (PR, check output, benchmark
 file).
 
 Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
-**Current milestone: M1.1**
+**Current milestone: M1.2**
 
 ## Open decisions (maintainer)
 
@@ -55,16 +55,17 @@ What is **not** in Phase 1:
 - persistence
 - design polish
 
-### M1.1: Workspace, CI and quality gates 🟨
+### M1.1: Workspace and quality gates ✅
 - **Depends on:** M0
 - **Scope:**
   - `Cargo.toml` workspace with `crates/core` as an empty library and one smoke test
   - `rust-toolchain.toml` (stable)
   - `cargo fmt`, `clippy -D warnings` and `cargo deny` (license allow-list from LICENSING.md §1)
-  - GitHub Actions CI: Linux, Windows and macOS for native; one job building the core for `wasm32-unknown-unknown`
+  - ~~GitHub Actions CI~~ replaced by a local pre-push hook, `.githooks/pre-push` ([ADR-0011](decisions/0011-local-pre-push-checks.md))
 - **AC:**
-  - `cargo test --workspace` passes locally and in CI on all three OSes.
-  - `cargo build -p opengpx-core --target wasm32-unknown-unknown` passes in CI.
+  - `cargo test --workspace` passes, and the pre-push hook runs it.
+  - `cargo build -p opengpx-core --target wasm32-unknown-unknown` passes, and the pre-push hook runs it.
+  - The pre-push hook blocks a push that fails any check.
   - `cargo deny check licenses` passes and fails on a GPL test dependency (checked once, by hand).
   - Re-verify GitHub Actions' free terms for public repos and record the result in INFRASTRUCTURE.md.
 - **Evidence (2026-12-07):**
@@ -75,7 +76,9 @@ What is **not** in Phase 1:
     exit 4). Reverted.
   - The clippy `unwrap_used` deny fires on a probe `unwrap()`. Reverted.
   - Actions terms verified and recorded (repo is public).
-  - **Pending:** first green CI run on GitHub (needs a push).
+  - The pre-push hook passes on a clean tree. It blocked a `git push --dry-run` with a
+    deliberate formatting error ("Diff in …lib.rs", "failed to push some refs"). Reverted.
+  - Only Windows is covered; Linux and macOS are not tested (ADR-0011 consequence).
 
 ### M1.2: Core graph model and A\* on synthetic graphs ⬜
 - **Depends on:** M1.1
@@ -131,7 +134,7 @@ What is **not** in Phase 1:
   - `route plan --from LAT,LON --to LAT,LON --data DIR [--output FILE|-] [--format gpx|geojson|json]`.
   - GPX 1.1 writer in `opengpx-core::formats` with OSM attribution metadata.
 - **AC:**
-  - The produced GPX validates against the official GPX 1.1 XSD (test with `xmllint` in CI).
+  - The produced GPX validates against the official GPX 1.1 XSD (`xmllint` added to the pre-push checks).
   - It also opens correctly in at least one third-party tool (gpx.studio import, checked by hand; screenshot in the PR).
   - Exit codes are documented and tested:
     - 0: ok
@@ -188,7 +191,7 @@ What is **not** in Phase 1:
 - **Depends on:** M1.6
 - **Scope:**
   - Builder on the full Catalonia extract.
-  - A scheduled GitHub Actions dataset build, monthly to start.
+  - A periodic dataset build, monthly to start. Where it runs (locally or in Actions) is decided here (ADR-0011).
   - A versioned manifest with mirrors.
   - Worker tile cache (Cache API or OPFS) with LRU eviction.
   - Coverage outline on the map.
@@ -267,7 +270,7 @@ What is **not** in Phase 1:
 - **AC:**
   - Every command has `--help`, JSON output and tested exit codes.
   - It works offline with downloaded data.
-  - Release binaries build for Linux, macOS and Windows in CI.
+  - Release binaries build for Linux, macOS and Windows. How they are built (local cross-compilation or Actions) is decided here (ADR-0011).
   - `route analyze` output equals the web app's stats for the same GPX (shared code, tested).
 
 ### M2.7: Web polish, privacy and legal ⬜

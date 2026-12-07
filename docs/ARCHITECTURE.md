@@ -86,7 +86,7 @@ are downloaded from GitHub Releases, which needs no CORS.
 
 ### 3.4 `tools/dataset-builder` (native binary, maintainer only)
 
-`.osm.pbf` (via `osmpbf`) + DEM GeoTIFFs → tiles + manifest + region archive. It is a library plus a maintainer binary, and `opengpx-cli` uses the library for `route build` (ADR-0010). It is **deterministic**: the same inputs and builder version produce the same bytes and checksums. It runs in GitHub Actions on a schedule. It is never shipped to browsers, so heavy dependencies are fine here.
+`.osm.pbf` (via `osmpbf`) + DEM GeoTIFFs → tiles + manifest + region archive. It is a library plus a maintainer binary, and `opengpx-cli` uses the library for `route build` (ADR-0010). It is **deterministic**: the same inputs and builder version produce the same bytes and checksums. It runs periodically, either locally or in GitHub Actions; that is decided in M2.1 (ADR-0011). It is never shipped to browsers, so heavy dependencies are fine here.
 
 ### 3.5 `apps/web` (React + TS + Vite + MapLibre)
 
@@ -181,7 +181,8 @@ opengpx/
 ├── benchmarks/               benchmark definitions + recorded results
 ├── docs/                     VISION, ARCHITECTURE, RESEARCH, INFRASTRUCTURE,
 │                             LICENSING, ROADMAP, decisions/
-└── .github/workflows/        CI (M1.1), deploy (M1.6), dataset build (M2.1)
+├── .githooks/pre-push       local quality gate (ADR-0011)
+└── .github/workflows/        only if deploy (M1.6) or dataset build (M2.1) end up using Actions
 ```
 
 ## 12. What we deliberately do not do (yet)
